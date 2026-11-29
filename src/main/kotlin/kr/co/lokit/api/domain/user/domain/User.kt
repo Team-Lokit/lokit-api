@@ -16,6 +16,9 @@ data class User(
 ) {
     fun withNickname(nickname: String): User = copy(name = nickname)
 
+    /** 소셜 이름은 저장하지 않으므로 이메일 기반 기본 닉네임으로 되돌린다. */
+    fun withDefaultNickname(): User = copy(name = defaultNicknameFor(email))
+
     fun withProfileImage(profileImageUrl: String?): User = copy(profileImageUrl = profileImageUrl)
 
     companion object {

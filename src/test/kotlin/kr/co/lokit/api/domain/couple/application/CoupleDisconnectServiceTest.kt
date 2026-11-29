@@ -5,6 +5,8 @@ import kr.co.lokit.api.common.exception.BusinessException
 import kr.co.lokit.api.domain.couple.application.port.CoupleRepositoryPort
 import kr.co.lokit.api.domain.couple.application.port.`in`.CreateCoupleUseCase
 import kr.co.lokit.api.domain.notification.application.port.`in`.CancelPendingUploadNotificationsUseCase
+import kr.co.lokit.api.domain.user.application.port.UserRepositoryPort
+import kr.co.lokit.api.domain.user.domain.User
 import kr.co.lokit.api.fixture.createCouple
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -36,6 +38,9 @@ class CoupleDisconnectServiceTest {
 
     @Mock
     lateinit var cancelPendingUploadNotificationsUseCase: CancelPendingUploadNotificationsUseCase
+
+    @Mock
+    lateinit var userRepository: UserRepositoryPort
 
     @InjectMocks
     lateinit var coupleDisconnectService: CoupleDisconnectService
@@ -75,6 +80,24 @@ class CoupleDisconnectServiceTest {
         coupleDisconnectService.disconnect(1L)
 
         verify(cancelPendingUploadNotificationsUseCase).cancelByCoupleId(couple.id)
+    }
+
+    @Test
+    fun `커플 연결을 끊으면 끊은 사람의 닉네임이 이메일 기반 기본값으로 초기화된다`() {
+        val couple = createCouple(
+            id = 1L,
+            name = "우리 커플",
+            userIds = listOf(1L, 2L),
+            status = CoupleStatus.CONNECTED,
+        )
+        val user = User(id = 1L, email = "lokit_user@example.com", name = "바꾼닉네임")
+        `when`(coupleRepository.findByUserId(1L)).thenReturn(couple)
+        `when`(userRepository.findById(1L)).thenReturn(user)
+
+        coupleDisconnectService.disconnect(1L)
+
+        verify(userRepository).update(user.copy(name = "lokit_user"))
+        verify(userRepository, never()).findById(2L)
     }
 
     @Test

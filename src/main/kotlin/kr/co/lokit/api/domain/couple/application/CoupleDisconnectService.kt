@@ -11,6 +11,7 @@ import kr.co.lokit.api.domain.couple.application.port.`in`.DisconnectCoupleUseCa
 import kr.co.lokit.api.domain.couple.domain.Couple
 import kr.co.lokit.api.domain.couple.domain.CoupleDisconnectAction
 import kr.co.lokit.api.domain.notification.application.port.`in`.CancelPendingUploadNotificationsUseCase
+import kr.co.lokit.api.domain.user.application.port.UserRepositoryPort
 import org.slf4j.LoggerFactory
 import org.springframework.cache.CacheManager
 import org.springframework.stereotype.Service
@@ -22,6 +23,7 @@ class CoupleDisconnectService(
     private val createCoupleUseCase: CreateCoupleUseCase,
     private val cacheManager: CacheManager,
     private val cancelPendingUploadNotificationsUseCase: CancelPendingUploadNotificationsUseCase,
+    private val userRepository: UserRepositoryPort,
 ) : DisconnectCoupleUseCase {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -55,11 +57,16 @@ class CoupleDisconnectService(
                 }
             }
         }
+        resetNickname(userId)
         cancelPendingUploadNotificationsUseCase.cancelByCoupleId(couple.id)
         cacheManager.evictUserCoupleCache(userId, *couple.userIds.filter { it != userId }.toLongArray())
         createCoupleUseCase.createIfNone(Couple(name = Couple.DEFAULT_COUPLE_NAME), userId)
         evictPermissionCaches()
         log.info("couple_unlinked userId={} coupleId={}", userId, couple.id)
+    }
+
+    private fun resetNickname(userId: Long) {
+        userRepository.findById(userId)?.let { userRepository.update(it.withDefaultNickname()) }
     }
 
     private fun evictPermissionCaches() = cacheManager.clearPermissionCaches()
