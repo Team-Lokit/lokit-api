@@ -33,6 +33,13 @@ class UserTest {
     }
 
     @Test
+    fun `닉네임을 이메일 기반 기본값으로 초기화한다`() {
+        val user = User(id = 1L, email = "lokit_user@example.com", name = "바꾼닉네임")
+
+        assertEquals("lokit_user", user.withDefaultNickname().name)
+    }
+
+    @Test
     fun `이메일 기반 기본 닉네임을 생성한다`() {
         assertEquals("lokit_user", User.defaultNicknameFor("lokit_user@example.com"))
     }
