@@ -54,11 +54,12 @@ class MapRegionClusterService(
     fun getClusterPhotos(
         clusterId: RegionClusterId,
         coupleId: Long?,
+        albumId: Long?,
     ): ClusterPhotos {
         if (coupleId == null) return ClusterPhotos.empty()
         val prefixes = regionCatalogProvider.get().memberPrefixes(clusterId.code).map { it.value }
         return ClusterPhotos.of(
-            regionPhotoQueryPort.findPhotosByRegionPrefixes(prefixes, coupleId).toClusterPhotoReadModels(),
+            regionPhotoQueryPort.findPhotosByRegionPrefixes(prefixes, coupleId, albumId).toClusterPhotoReadModels(),
         )
     }
 

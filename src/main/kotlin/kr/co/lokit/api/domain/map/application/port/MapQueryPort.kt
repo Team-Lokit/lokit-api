@@ -16,5 +16,6 @@ interface MapQueryPort {
         east: Double,
         north: Double,
         coupleId: Long? = null,
+        albumId: Long? = null,
     ): List<ClusterPhotoProjection>
 }

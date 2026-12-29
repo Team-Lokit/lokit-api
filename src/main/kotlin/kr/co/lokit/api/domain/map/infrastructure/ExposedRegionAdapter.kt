@@ -59,15 +59,17 @@ class ExposedRegionAdapter(
     override fun findPhotosByRegionPrefixes(
         prefixes: List<String>,
         coupleId: Long,
+        albumId: Long?,
     ): List<ClusterPhotoProjection> {
         if (prefixes.isEmpty()) return emptyList()
         val prefixLength = prefixes.first().length
         require(prefixes.all { it.length == prefixLength }) { "region prefixes must share one length: $prefixes" }
         return transaction(database) {
-            executeQuery(RegionSqlTemplates.PREFIX_PHOTOS_QUERY, {
+            executeQuery(RegionSqlTemplates.prefixPhotosQuery(albumId), {
                 setInt(1, prefixLength)
                 setArray(2, connection.createArrayOf("varchar", prefixes.toTypedArray()))
                 setLong(3, coupleId)
+                albumId?.let { setLong(4, it) }
             }) { it.toClusterPhotoProjection() }
         }
     }
@@ -150,13 +152,14 @@ private object RegionSqlTemplates {
         WHERE t.rn = 1
         """.trimIndent()
 
-    val PREFIX_PHOTOS_QUERY =
+    fun prefixPhotosQuery(albumId: Long?) =
         """
         SELECT p.id, p.url, p.taken_at, p.address, ST_X(p.location) AS longitude, ST_Y(p.location) AS latitude
         FROM ${PhotoTable.tableName} p
         WHERE p.is_deleted = false
           AND LEFT(p.region_code, ?) = ANY(?)
           AND p.couple_id = ?
+          ${if (albumId != null) "AND p.album_id = ?" else ""}
         ORDER BY p.taken_at DESC, p.id DESC
         """.trimIndent()
 }

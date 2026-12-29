@@ -13,5 +13,6 @@ interface RegionPhotoQueryPort {
     fun findPhotosByRegionPrefixes(
         prefixes: List<String>,
         coupleId: Long,
+        albumId: Long?,
     ): List<ClusterPhotoProjection>
 }

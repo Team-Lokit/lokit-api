@@ -183,14 +183,15 @@ class MapRegionClusterServiceTest {
                     address = "수원시 장안구",
                 ),
             )
-        `when`(regionPhotoQueryPort.findPhotosByRegionPrefixes(any(), eq(1L))).thenReturn(photos)
+        `when`(regionPhotoQueryPort.findPhotosByRegionPrefixes(any(), eq(1L), eq(3L))).thenReturn(photos)
 
         val result =
-            service.getClusterPhotos(RegionClusterId(RegionLevel.SIGUNGU, RegionCode.of("41110")), 1L)
+            service.getClusterPhotos(RegionClusterId(RegionLevel.SIGUNGU, RegionCode.of("41110")), 1L, 3L)
 
         verify(regionPhotoQueryPort).findPhotosByRegionPrefixes(
             argThat { toSet() == setOf("41110", "41111", "41113") },
             eq(1L),
+            eq(3L),
         )
         assertEquals(photos.toClusterPhotoReadModels(), result.asList())
     }
@@ -198,7 +199,7 @@ class MapRegionClusterServiceTest {
     @Test
     fun `coupleId가 없으면 지역 클러스터 사진 포트를 호출하지 않고 빈 결과를 반환한다`() {
         val result =
-            service.getClusterPhotos(RegionClusterId(RegionLevel.SIGUNGU, RegionCode.of("41110")), null)
+            service.getClusterPhotos(RegionClusterId(RegionLevel.SIGUNGU, RegionCode.of("41110")), null, null)
 
         assertTrue(result.isEmpty())
         verifyNoInteractions(regionPhotoQueryPort)

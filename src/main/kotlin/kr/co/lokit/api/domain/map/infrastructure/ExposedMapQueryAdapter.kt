@@ -36,14 +36,15 @@ class ExposedMapQueryAdapter(
         east: Double,
         north: Double,
         coupleId: Long?,
+        albumId: Long?,
     ): List<ClusterPhotoProjection> =
         transaction(database) {
-            executeQuery(MapSqlTemplates.gridCellQuery(coupleId), {
+            executeQuery(MapSqlTemplates.gridCellQuery(coupleId, albumId), {
                 setDouble(1, west)
                 setDouble(2, south)
                 setDouble(3, east)
                 setDouble(4, north)
-                coupleId?.let { setLong(5, it) }
+                bindCommonParams(5, coupleId, albumId)
             }) { it.toClusterPhotoProjection() }
         }
 
@@ -90,12 +91,13 @@ private object MapSqlTemplates {
         ORDER BY p.taken_at DESC
         """.trimIndent()
 
-    fun gridCellQuery(coupleId: Long?) =
+    fun gridCellQuery(coupleId: Long?, albumId: Long?) =
         """
         SELECT p.id, p.url, p.taken_at, p.address, ST_X(p.location) AS longitude, ST_Y(p.location) AS latitude
         FROM ${PhotoTable.tableName} p
         WHERE p.location && ST_MakeEnvelope(?, ?, ?, ?, 4326) AND p.is_deleted = false
         ${if (coupleId != null) "AND p.couple_id = ?" else ""}
+        ${if (albumId != null) "AND p.album_id = ?" else ""}
         ORDER BY p.taken_at DESC
         """.trimIndent()
 }
