@@ -151,3 +151,12 @@ application-env.yaml
 env.properties
 *.json
 _workspace*
+
+# 키 파일, DB 덤프
+*.pem
+*.p8
+*.csv
+*.sql
+!infra/**/*.sql
+!src/**/*.sql
+!src/test/resources/keys/*.p8
