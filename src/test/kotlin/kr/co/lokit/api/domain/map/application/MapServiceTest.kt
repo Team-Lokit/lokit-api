@@ -170,6 +170,7 @@ class MapServiceTest {
                 any(),
                 any(),
                 anyOrNull(),
+                anyOrNull(),
             ),
         ).thenReturn(photos)
         `when`(
@@ -485,7 +486,7 @@ class MapServiceTest {
         val result = mapService.getClusterPhotos("z14_24661_7867", 1L)
 
         assertTrue(result.isEmpty())
-        verify(mapQueryPort, org.mockito.Mockito.never()).findPhotosInGridCell(any(), any(), any(), any(), anyOrNull())
+        verify(mapQueryPort, org.mockito.Mockito.never()).findPhotosInGridCell(any(), any(), any(), any(), anyOrNull(), anyOrNull())
     }
 
     @Test
@@ -497,13 +498,14 @@ class MapServiceTest {
                 any(),
                 any(),
                 anyOrNull(),
+                anyOrNull(),
             ),
         ).thenReturn(emptyList())
 
         val result = mapService.getClusterPhotos("z14_24661_7867", null)
 
         assertTrue(result.isEmpty())
-        verify(mapQueryPort).findPhotosInGridCell(any(), any(), any(), any(), anyOrNull())
+        verify(mapQueryPort).findPhotosInGridCell(any(), any(), any(), any(), anyOrNull(), anyOrNull())
     }
 
     @Test
@@ -523,14 +525,14 @@ class MapServiceTest {
             )
         val expectedId = RegionClusterId(RegionLevel.EUPMYEONDONG, RegionCode.of("11680101"))
         `when`(coupleRepository.findByUserId(1L)).thenReturn(createCouple(id = 1L))
-        `when`(mapRegionClusterService.getClusterPhotos(eq(expectedId), eq(1L))).thenReturn(regionPhotos)
+        `when`(mapRegionClusterService.getClusterPhotos(eq(expectedId), eq(1L), anyOrNull())).thenReturn(regionPhotos)
 
         val result = mapService.getClusterPhotos("emd_11680101", 1L)
 
         assertEquals(regionPhotos, result)
-        verify(mapRegionClusterService).getClusterPhotos(eq(expectedId), eq(1L))
+        verify(mapRegionClusterService).getClusterPhotos(eq(expectedId), eq(1L), anyOrNull())
         verifyNoInteractions(clusterBoundaryMergeStrategy)
-        verify(mapQueryPort, never()).findPhotosInGridCell(any(), any(), any(), any(), anyOrNull())
+        verify(mapQueryPort, never()).findPhotosInGridCell(any(), any(), any(), any(), anyOrNull(), anyOrNull())
     }
 
     @Test
@@ -541,5 +543,37 @@ class MapServiceTest {
 
         assertTrue(result.isEmpty())
         verifyNoInteractions(mapRegionClusterService)
+    }
+
+    @Test
+    fun `getClusterPhotos는 지역 클러스터 조회에 선택한 앨범 ID를 전달한다`() {
+        `when`(coupleRepository.findByUserId(1L)).thenReturn(createCouple(id = 1L))
+        `when`(albumRepository.findById(3L)).thenReturn(createAlbum(id = 3L, isDefault = false))
+        `when`(mapRegionClusterService.getClusterPhotos(any(), eq(1L), eq(3L))).thenReturn(ClusterPhotos.empty())
+
+        mapService.getClusterPhotos("emd_11680101", 1L, 3L)
+
+        verify(mapRegionClusterService).getClusterPhotos(any(), eq(1L), eq(3L))
+    }
+
+    @Test
+    fun `getClusterPhotos는 기본 앨범이면 앨범으로 거르지 않는다`() {
+        `when`(coupleRepository.findByUserId(1L)).thenReturn(createCouple(id = 1L))
+        `when`(albumRepository.findById(3L)).thenReturn(createAlbum(id = 3L, isDefault = true))
+        `when`(mapRegionClusterService.getClusterPhotos(any(), eq(1L), isNull())).thenReturn(ClusterPhotos.empty())
+
+        mapService.getClusterPhotos("emd_11680101", 1L, 3L)
+
+        verify(mapRegionClusterService).getClusterPhotos(any(), eq(1L), isNull())
+    }
+
+    @Test
+    fun `getClusterPhotos는 격자 클러스터 조회에 선택한 앨범 ID를 전달한다`() {
+        `when`(coupleRepository.findByUserId(1L)).thenReturn(createCouple(id = 1L))
+        `when`(albumRepository.findById(3L)).thenReturn(createAlbum(id = 3L, isDefault = false))
+
+        mapService.getClusterPhotos("z14_24661_7867", 1L, 3L)
+
+        verify(mapQueryPort).findPhotosInGridCell(any(), any(), any(), any(), eq(1L), eq(3L))
     }
 }

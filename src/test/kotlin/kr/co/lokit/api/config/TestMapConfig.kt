@@ -34,6 +34,7 @@ class TestMapConfig {
             east: Double,
             north: Double,
             coupleId: Long?,
+            albumId: Long?,
         ): List<ClusterPhotoProjection> = emptyList()
     }
 
@@ -67,6 +68,7 @@ class TestMapConfig {
             override fun findPhotosByRegionPrefixes(
                 prefixes: List<String>,
                 coupleId: Long,
+                albumId: Long?,
             ): List<ClusterPhotoProjection> = emptyList()
         }
 }

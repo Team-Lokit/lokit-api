@@ -80,7 +80,8 @@ class MapController(
     override fun getClusterPhotos(
         @CurrentUserId userId: Long,
         @PathVariable clusterId: String,
-    ): List<ClusterPhotoResponse> = getMapUseCase.getClusterPhotos(clusterId, userId).toResponse()
+        @RequestParam(required = false) albumId: Long?,
+    ): List<ClusterPhotoResponse> = getMapUseCase.getClusterPhotos(clusterId, userId, albumId).toResponse()
 
     @GetMapping("albums/{albumId}")
     @PreAuthorize("@permissionService.canAccessAlbum(#userId, #albumId)")

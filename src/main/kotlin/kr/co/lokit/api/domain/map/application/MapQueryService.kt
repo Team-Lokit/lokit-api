@@ -122,13 +122,14 @@ class MapQueryService(
     override fun getClusterPhotos(
         clusterId: String,
         userId: Long?,
+        albumId: Long?
     ): ClusterPhotos {
-        val context = resolveViewerContext(userId = userId, albumId = null)
+        val context = resolveViewerContext(userId = userId, albumId = albumId)
         if (isMissingCoupleForAuthenticatedUser(context.userId, context.coupleId)) {
             return ClusterPhotos.empty()
         }
         RegionClusterId.parse(clusterId)?.let { regionClusterId ->
-            return mapRegionClusterService.getClusterPhotos(regionClusterId, context.coupleId)
+            return mapRegionClusterService.getClusterPhotos(regionClusterId, context.coupleId, context.albumId)
         }
         val parsedClusterId = ClusterId.parseDetailed(clusterId)
         val rawMergeZoom = parsedClusterId.mergeZoom ?: parsedClusterId.zoom.toDouble()
@@ -144,6 +145,7 @@ class MapQueryService(
                 east = expandedBBox.east,
                 north = expandedBBox.north,
                 coupleId = context.coupleId,
+                albumId = context.albumId,
             )
         if (photos.isEmpty()) {
             return ClusterPhotos.empty()

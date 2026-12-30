@@ -26,6 +26,7 @@ interface GetMapUseCase {
     fun getClusterPhotos(
         clusterId: String,
         userId: Long?,
+        albumId: Long? = null,
     ): ClusterPhotos
 
     fun getAlbumMapInfo(albumId: Long): AlbumMapInfoReadModel

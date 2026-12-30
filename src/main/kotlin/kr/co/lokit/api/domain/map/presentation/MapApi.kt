@@ -237,6 +237,8 @@ interface MapApi {
             required = true,
         )
         @PathVariable clusterId: String,
+        @Parameter(description = "앨범 ID (선택). 지정 시 해당 앨범의 사진만 조회", example = "1", required = false)
+        @RequestParam albumId: Long?,
     ): List<ClusterPhotoResponse>
 
     @Operation(
